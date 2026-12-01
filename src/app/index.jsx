@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
-import MowisMap from "@/components/map/MowisMap";
+import MowisMap from "@/components/map/mowisMap";
 
 import DroughtCalendar from "@/components/drought/DroughtCalendar";
 import BottomNavigation from "@/components/map/controls/BottomNavigation";
@@ -22,6 +22,7 @@ import { useMap } from "@/components/map/context/MapContext";
 
 import { fetchFloodGeoJSON } from "@/services/floodService";
 import { fetchRailroadData } from "@/services/railroadService";
+import { Image } from "expo-image";
 
 export default function MapScreen() {
   const [sensorGeoJSON, setSensorGeoJSON] = useState(null);
@@ -193,6 +194,8 @@ export default function MapScreen() {
     setSelectedFlood(feature);
   }
 
+  const [streamflowMeasurements, setStreamflowMeasurements] = useState({});
+
   useEffect(() => {
     let cancelled = false;
 
@@ -201,6 +204,10 @@ export default function MapScreen() {
         setLoadingSensors(true);
 
         const data = await fetchStreamflowData();
+
+        if (!cancelled) {
+          setStreamflowMeasurements(data);
+        }
 
         const geoJSON = streamflowToGeoJSON(data);
 
@@ -229,6 +236,42 @@ export default function MapScreen() {
     };
   }, []);
 
+  // useEffect(() => {
+  //   let cancelled = false;
+
+  //   async function loadSensors() {
+  //     try {
+  //       setLoadingSensors(true);
+
+  //       const data = await fetchStreamflowData();
+
+  //       const geoJSON = streamflowToGeoJSON(data);
+
+  //       if (!cancelled) {
+  //         setSensorGeoJSON(geoJSON);
+
+  //         console.log("Sensors:", geoJSON.features.length);
+  //       }
+  //     } catch (error) {
+  //       console.error("Sensor loading error:", error);
+
+  //       if (!cancelled) {
+  //         setSensorError(error.message);
+  //       }
+  //     } finally {
+  //       if (!cancelled) {
+  //         setLoadingSensors(false);
+  //       }
+  //     }
+  //   }
+
+  //   loadSensors();
+
+  //   return () => {
+  //     cancelled = true;
+  //   };
+  // }, []);
+
   // // Weather animation
   // useEffect(() => {
   //   if (!showWeather) {
@@ -244,6 +287,16 @@ export default function MapScreen() {
   //   return () => clearInterval(interval);
   // }, [showWeather, setWeatherFrame]);
 
+  // function handleSensorPress(event) {
+  //   const features = event?.nativeEvent?.features;
+
+  //   if (!features?.length) {
+  //     return;
+  //   }
+
+  //   setSelectedSensor(features[0].properties);
+  // }
+
   function handleSensorPress(event) {
     const features = event?.nativeEvent?.features;
 
@@ -251,9 +304,45 @@ export default function MapScreen() {
       return;
     }
 
-    setSelectedSensor(features[0].properties);
-  }
+    const sensor = features[0].properties;
+    const sensorId = String(sensor.sensorId);
 
+    // Find the corresponding measurement record
+    const measurementRecord = streamflowMeasurements?.[sensorId];
+
+    console.log(
+      "%c========== SELECTED SENSOR MEASUREMENTS ==========",
+      "background: purple; color: white; padding: 5px;",
+    );
+
+    console.log("Sensor ID:", sensorId);
+    console.log("Measurement record exists:", !!measurementRecord);
+
+    console.log(
+      "Gauge readings:",
+      measurementRecord?.measurements?.gh?.length ?? 0,
+    );
+
+    console.log(
+      "Gauge timestamps:",
+      measurementRecord?.measurements?.tsp?.length ?? 0,
+    );
+
+    console.log(
+      "Streamflow readings:",
+      measurementRecord?.measurements?.sf?.length ?? 0,
+    );
+
+    // Combine map properties with measurement data
+    const completeSensor = {
+      ...sensor,
+      measurements: measurementRecord?.measurements ?? {},
+      flood_levels: measurementRecord?.flood_levels ?? {},
+      L_id: measurementRecord?.L_id ?? null,
+    };
+
+    setSelectedSensor(completeSensor);
+  }
   return (
     <View style={styles.container}>
       <MowisMap
@@ -264,6 +353,34 @@ export default function MapScreen() {
       />
 
       <TopLeftControls />
+
+      {activeLayer === "weather" && weatherType === "Current" && (
+        <Image
+          source={require("../../assets/img/RainfallScale.png")}
+          style={styles.rainfallScale}
+          contentFit="fill"
+          pointerEvents="none"
+        />
+      )}
+
+      {activeLayer === "weather" &&
+        (weatherType === "Daily" || weatherType === "Cumulative") && (
+          <Image
+            source={require("../../assets/img/RainfallScale_DC.png")}
+            style={styles.rainfallScale}
+            contentFit="fill"
+            pointerEvents="none"
+          />
+        )}
+
+      {activeLayer === "drought" && (
+        <Image
+          source={require("../../assets/img/DroughtScale.png")}
+          style={styles.rainfallScale}
+          contentFit="fill"
+          pointerEvents="none"
+        />
+      )}
 
       {activeLayer === "weather" && weatherType === "Current" && (
         <CurrentWeatherControls />
@@ -333,22 +450,25 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
+  rainfallScale: {
+    position: "absolute",
+    top: 57,
+    right: 12,
+    width: "80%",
+    height: 40,
+    zIndex: 10,
+  },
+
   loading: {
     position: "absolute",
-
     top: 55,
     left: 12,
-
     flexDirection: "row",
     alignItems: "center",
-
     backgroundColor: "white",
-
     paddingHorizontal: 12,
     paddingVertical: 10,
-
     borderRadius: 8,
-
     elevation: 4,
   },
 
@@ -358,15 +478,11 @@ const styles = StyleSheet.create({
 
   error: {
     position: "absolute",
-
     bottom: 90,
     left: 12,
     right: 12,
-
     backgroundColor: "#ffeeee",
-
     padding: 12,
-
     borderRadius: 8,
   },
 });

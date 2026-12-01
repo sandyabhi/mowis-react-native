@@ -20,8 +20,8 @@
 
 export async function fetchRelatedSensorData() {
     const [sitesResponse, relatedResponse] = await Promise.all([
-        fetch("https://mowaterinfo.itrss.mst.edu/data/ALLsensor_sites.json"),
-        fetch("https://mowaterinfo.itrss.mst.edu/data/sensor_sites.json"),
+        fetch("https://raw.githubusercontent.com/sandyabhi/temp_files/refs/heads/main/ALLsensor_sites.json"),
+        fetch("https://raw.githubusercontent.com/sandyabhi/temp_files/refs/heads/main/sensor_sites.json"),
     ]);
 
     if (!sitesResponse.ok || !relatedResponse.ok) {

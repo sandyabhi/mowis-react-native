@@ -1,16 +1,16 @@
 import * as MapLibreGL from "@maplibre/maplibre-react-native";
 
 import { useMap } from "./context/MapContext";
-import BaseMapLayer from "./layers/BaseMapLayer";
-import DroughtLayer from "./layers/DroughtLayer";
+import BaseMapLayer from "./layers/baseMapLayer";
+import DroughtLayer from "./layers/droughtLayer";
 import FloodLayer from "./layers/FloodLayer";
 import MissouriBoundaryLayer from "./layers/MissouriBoundaryLayer";
 import OutsideSquareMaskLayer from "./layers/OutsideSquareMaskLayer";
 import RailRoadLayer from "./layers/RailRoadLayer";
 import RiverNetworkLayer from "./layers/RiverNetworkLayer";
 import SensorGeoJSONLayers from "./layers/SensorGeoJSONLayers";
-import StreamflowLayer from "./layers/StreamflowLayer";
-import WeatherLayer from "./layers/WeatherLayer";
+import StreamflowLayer from "./layers/streamflowLayer";
+import WeatherLayer from "./layers/weatherLayer";
 
 import { INITIAL_MAP_CENTER, INITIAL_MAP_ZOOM } from "@/constants/mapConfig";
 import { useCallback, useEffect, useRef, useState } from "react";

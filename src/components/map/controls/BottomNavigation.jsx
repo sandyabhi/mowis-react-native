@@ -6,27 +6,27 @@ const ITEMS = [
   {
     id: "weather",
     label: "Weather",
-    icon: "https://mowaterinfo.itrss.mst.edu/assets/MEI/MEI/img/cloud.jpg",
+    icon: require("../../../../assets/img/cloud.jpg"),
   },
   {
     id: "streams",
     label: "Streams",
-    icon: "https://mowaterinfo.itrss.mst.edu/assets/MEI/MEI/img/river.png",
+    icon: require("../../../../assets/img/river.png"),
   },
   {
     id: "drought",
     label: "Drought",
-    icon: "https://mowaterinfo.itrss.mst.edu/assets/MEI/MEI/img/drought2.0.png",
+    icon: require("../../../../assets/img/drought2.0.png"),
   },
   {
     id: "flood",
     label: "Flood",
-    icon: "https://mowaterinfo.itrss.mst.edu/assets/MEI/MEI/img/flood-lvl.png",
+    icon: require("../../../../assets/img/flood-lvl.png"),
   },
   {
     id: "railroad",
     label: "Railroad",
-    icon: "https://mowaterinfo.itrss.mst.edu/assets/MEI/MEI/img/railroad.png",
+    icon: require("../../../../assets/img/railroad.png"),
   },
 ];
 
@@ -45,7 +45,7 @@ export default function BottomNavigation() {
             onPress={() => setActiveLayer(item.id)}
           >
             <Image
-              source={{ uri: item.icon }}
+              source={item.icon}
               style={[styles.icon, active && styles.activeIcon]}
               resizeMode="contain"
             />
