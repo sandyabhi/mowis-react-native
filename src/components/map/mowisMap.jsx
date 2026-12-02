@@ -236,7 +236,11 @@ export default function MowisMap({
       <FloodLayer visible={activeLayer === "flood"} geoJSON={floodGeoJSON} />
 
       {/* <SensorGeoJSONLayers basin={sensorBasin} flowlines={sensorFlowlines} /> */}
-      <SensorGeoJSONLayers basin={sensorBasin} flowlines={sensorFlowlines} />
+
+      {activeLayer === "streams" && (sensorBasin || sensorFlowlines) && (
+        <SensorGeoJSONLayers basin={sensorBasin} flowlines={sensorFlowlines} />
+      )}
+      {/* <SensorGeoJSONLayers basin={sensorBasin} flowlines={sensorFlowlines} /> */}
 
       {/* {activeLayer === "streams" && (
         <StreamflowLayer
@@ -252,6 +256,16 @@ export default function MowisMap({
         />
       )} */}
 
+      <MapLibreGL.Images
+        images={{
+          stage: require("../../../assets/img/USGS-stage.png"),
+          flow: require("../../../assets/img/ifc_bridge2.png"),
+          mohic: require("../../../assets/img/MoHIC.png"),
+          icon4: require("../../../assets/img/yellow.png"),
+          icon5: require("../../../assets/img/purple.png"),
+          train: require("../../../assets/img/train0.png"),
+        }}
+      />
       {activeLayer === "streams" && (
         <StreamflowLayer
           geoJSON={sensorGeoJSON}

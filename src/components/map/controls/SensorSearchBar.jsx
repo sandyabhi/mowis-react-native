@@ -15,7 +15,12 @@ function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-export default function SensorSearchBar({ sensors = [], onSearch, onSelect }) {
+export default function SensorSearchBar({
+  sensors = [],
+  onSearch,
+  onSelect,
+  onClear,
+}) {
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [showOptions, setShowOptions] = useState(false);
@@ -58,6 +63,8 @@ export default function SensorSearchBar({ sensors = [], onSearch, onSelect }) {
     setDebouncedQuery("");
     setShowOptions(false);
     onSearch?.("");
+
+    onClear?.();
   }
 
   function selectSensor(feature) {
@@ -88,6 +95,10 @@ export default function SensorSearchBar({ sensors = [], onSearch, onSelect }) {
             setShowOptions(true);
           }}
           onFocus={() => setShowOptions(true)}
+          // onClear={() => {
+          //   setRelatedSensorGeoJSON(null);
+          //   setSelectedSensor(null);
+          // }}
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType="search"

@@ -4,7 +4,7 @@ export const MOWIS_BASE_URL =
 // export const STREAMFLOW_URL =
 //     `${MOWIS_BASE_URL}/data/ALLsensor_sites.json`;
 export const STREAMFLOW_URL =
-    `https://raw.githubusercontent.com/sandyabhi/temp_files/refs/heads/main/ALLsensor_sites.json`;
+    `https://mowaterinfo.itrss.mst.edu/data/ALLsensor_sites.json`;
 
 export const DROUGHT_BASE_URL =
     `${MOWIS_BASE_URL}/assets/USDM_current_M`;

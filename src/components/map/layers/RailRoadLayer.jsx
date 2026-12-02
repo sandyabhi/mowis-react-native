@@ -94,12 +94,12 @@ export default function RailRoadLayer({
         >
           <MapLibreGL.Layer
             id="railroad-crossings-layer"
-            type="circle"
-            paint={{
-              "circle-radius": 5,
-              "circle-color": "#898989",
-              "circle-stroke-width": 1,
-              "circle-stroke-color": "#5e5e5e",
+            type="symbol"
+            layout={{
+              "icon-image": "train",
+              "icon-size": 0.05,
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
             }}
           />
         </MapLibreGL.GeoJSONSource>
