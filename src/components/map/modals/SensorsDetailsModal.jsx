@@ -1,3 +1,4 @@
+import SensorChart from "@/components/map/sensors/SensorChart";
 import { useState } from "react";
 import {
   Modal,
@@ -7,8 +8,7 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-
-import SensorChart from "@/components/map/sensors/SensorChart";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 function formatNumber(value, unit = "") {
   if (value === null || value === undefined || value === "") {
@@ -64,6 +64,25 @@ export default function SensorDetailsModal({ sensor, onClose }) {
     "??????????????????????????????????????????????????????",
   );
 
+  function hasFloodLevels(floodLevels) {
+    if (!floodLevels) {
+      return false;
+    }
+
+    return [
+      floodLevels.action,
+      floodLevels.minor,
+      floodLevels.moderate,
+      floodLevels.major,
+    ].some(
+      (value) =>
+        value !== null &&
+        value !== undefined &&
+        value !== "" &&
+        Number.isFinite(Number(value)),
+    );
+  }
+
   return (
     <Modal
       visible={!!sensor}
@@ -72,123 +91,133 @@ export default function SensorDetailsModal({ sensor, onClose }) {
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <View style={styles.fullScreen}>
-        <View style={styles.header}>
-          <View style={styles.titleContainer}>
-            <Text style={styles.title} numberOfLines={2}>
-              {sensor.siteName || "Streamflow Sensor"}
-            </Text>
-            <Text style={styles.sensorId}>USGS-{sensor.sensorId || "N/A"}</Text>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <View style={styles.fullScreen}>
+          <View style={styles.header}>
+            <View style={styles.titleContainer}>
+              <Text style={styles.title} numberOfLines={2}>
+                {sensor.siteName || "Streamflow Sensor"}
+              </Text>
+              <Text style={styles.sensorId}>
+                USGS-{sensor.sensorId || "N/A"}
+              </Text>
+            </View>
+
+            <Pressable
+              onPress={onClose}
+              hitSlop={12}
+              style={styles.closeButton}
+            >
+              <Text style={styles.close}>×</Text>
+            </Pressable>
           </View>
 
-          <Pressable onPress={onClose} hitSlop={12} style={styles.closeButton}>
-            <Text style={styles.close}>×</Text>
-          </Pressable>
-        </View>
+          <View style={styles.divider} />
 
-        <View style={styles.divider} />
-
-        <InfoRow
-          label="Last Gauge Height"
-          value={formatNumber(sensor.gaugeHeight, " ft")}
-        />
-
-        {sensor.streamflow !== null && sensor.streamflow !== undefined && (
           <InfoRow
-            label="Last Streamflow"
-            value={formatNumber(sensor.streamflow, " ft³/s")}
-          />
-        )}
-
-        <InfoRow label="Last Reported" value={formatDate(sensor.timestamp)} />
-
-        <View style={styles.tabs}>
-          <Tab
-            title="Gauge Height"
-            active={activeTab === "gauge"}
-            onPress={() => setActiveTab("gauge")}
+            label="Last Gauge Height"
+            value={formatNumber(sensor.gaugeHeight, " ft")}
           />
 
-          {streamflowData.length > 0 && (
-            <Tab
-              title="Streamflow"
-              active={activeTab === "streamflow"}
-              onPress={() => setActiveTab("streamflow")}
+          {sensor.streamflow !== null && sensor.streamflow !== undefined && (
+            <InfoRow
+              label="Last Streamflow"
+              value={formatNumber(sensor.streamflow, " ft³/s")}
             />
           )}
-        </View>
 
-        <View style={styles.chartArea}>
-          <View
-            style={styles.chartScroll}
-            // contentContainerStyle={styles.chartContent}
-            // showsVerticalScrollIndicator
-            // nestedScrollEnabled
-          >
-            {activeTab === "gauge" && (
-              <SensorChart
-                title="Gauge Height"
-                values={gaugeData}
-                timestamps={gaugeTimestamps}
-                forecastValues={forecastGauge.height ?? []}
-                forecastTimestamps={forecastGauge.tsp ?? []}
-                yAxisLabel=" ft"
-                floodLevels={sensor.flood_levels}
-                chartWidth={chartWidth}
-                chartHeight={chartHeight}
+          <InfoRow label="Last Reported" value={formatDate(sensor.timestamp)} />
+
+          <View style={styles.tabs}>
+            <Tab
+              title="Gauge Height"
+              active={activeTab === "gauge"}
+              onPress={() => setActiveTab("gauge")}
+            />
+
+            {streamflowData.length > 0 && (
+              <Tab
+                title="Streamflow"
+                active={activeTab === "streamflow"}
+                onPress={() => setActiveTab("streamflow")}
               />
-
-              // <SensorChart
-              //   title="Gauge Height"
-              //   values={gaugeData}
-              //   timestamps={gaugeTimestamps}
-              //   forecastValues={forecastGauge.height ?? []}
-              //   forecastTimestamps={forecastGauge.tsp ?? []}
-              //   yAxisLabel=" ft"
-              //   chartWidth={chartWidth}
-              // />
-
-              // <SensorChart
-              //   title="Gauge Height"
-              //   values={gaugeData}
-              //   timestamps={gaugeTimestamps}
-              //   forecastValues={forecastGauge.height ?? []}
-              //   forecastTimestamps={forecastGauge.tsp ?? []}
-              //   yAxisLabel=" ft"
-              //   chartWidth={chartWidth}
-              // />
             )}
+          </View>
 
-            {activeTab === "streamflow" && streamflowData.length > 0 && (
-              <>
-                <View style={styles.rangeTabs}>
-                  {["short", "medium", "long"].map((range) => (
-                    <RangeButton
-                      key={range}
-                      title={range[0].toUpperCase() + range.slice(1)}
-                      active={streamflowRange === range}
-                      onPress={() => setStreamflowRange(range)}
-                    />
-                  ))}
-                </View>
-
+          <View style={styles.chartArea}>
+            <View
+              style={styles.chartScroll}
+              // contentContainerStyle={styles.chartContent}
+              // showsVerticalScrollIndicator
+              // nestedScrollEnabled
+            >
+              {activeTab === "gauge" && (
                 <SensorChart
-                  title={`Streamflow - ${
-                    streamflowRange[0].toUpperCase() + streamflowRange.slice(1)
-                  } Range`}
-                  values={streamflowData}
-                  timestamps={streamflowTimestamps}
-                  forecastValues={forecastStreamflow.flow ?? []}
-                  forecastTimestamps={forecastStreamflow.tsp ?? []}
-                  yAxisLabel=" ft³/s"
+                  title="Gauge Height"
+                  values={gaugeData}
+                  timestamps={gaugeTimestamps}
+                  forecastValues={forecastGauge.height ?? []}
+                  forecastTimestamps={forecastGauge.tsp ?? []}
+                  yAxisLabel=" ft"
+                  floodLevels={sensor.flood_levels}
+                  showFloodLevels={hasFloodLevels(sensor.flood_levels)}
                   chartWidth={chartWidth}
                   chartHeight={chartHeight}
                 />
-              </>
-            )}
+
+                // <SensorChart
+                //   title="Gauge Height"
+                //   values={gaugeData}
+                //   timestamps={gaugeTimestamps}
+                //   forecastValues={forecastGauge.height ?? []}
+                //   forecastTimestamps={forecastGauge.tsp ?? []}
+                //   yAxisLabel=" ft"
+                //   chartWidth={chartWidth}
+                // />
+
+                // <SensorChart
+                //   title="Gauge Height"
+                //   values={gaugeData}
+                //   timestamps={gaugeTimestamps}
+                //   forecastValues={forecastGauge.height ?? []}
+                //   forecastTimestamps={forecastGauge.tsp ?? []}
+                //   yAxisLabel=" ft"
+                //   chartWidth={chartWidth}
+                // />
+              )}
+
+              {activeTab === "streamflow" && streamflowData.length > 0 && (
+                <>
+                  <View style={styles.rangeTabs}>
+                    {["short", "medium", "long"].map((range) => (
+                      <RangeButton
+                        key={range}
+                        title={range[0].toUpperCase() + range.slice(1)}
+                        active={streamflowRange === range}
+                        onPress={() => setStreamflowRange(range)}
+                      />
+                    ))}
+                  </View>
+
+                  <SensorChart
+                    title={`Streamflow - ${
+                      streamflowRange[0].toUpperCase() +
+                      streamflowRange.slice(1)
+                    } Range`}
+                    values={streamflowData}
+                    timestamps={streamflowTimestamps}
+                    forecastValues={forecastStreamflow.flow ?? []}
+                    forecastTimestamps={forecastStreamflow.tsp ?? []}
+                    yAxisLabel=" ft³/s"
+                    chartWidth={chartWidth}
+                    chartHeight={chartHeight}
+                  />
+                </>
+              )}
+            </View>
           </View>
         </View>
-      </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
